@@ -1,26 +1,26 @@
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+import { OAuthModule } from 'angular-oauth2-oidc';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-
+import { NavbarComponent } from './components/navbar/navbar.component';
+import { HomeComponent } from './components/home/home.component';
 import { PropertyListComponent } from './components/property-list/property-list.component';
 import { PropertyDetailsComponent } from './components/property-details/property-details.component';
 import { BookingComponent } from './components/booking/booking.component';
 import { PaymentComponent } from './components/payment/payment.component';
 import { ReviewComponent } from './components/review/review.component';
-import { LoginComponent } from './components/login/login.component';
-import { RegisterComponent } from './components/register/register.component';
 import { ProfileComponent } from './components/profile/profile.component';
-import { NavbarComponent } from './components/navbar/navbar.component';
-import { HomeComponent } from './components/home/home.component';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatInputModule } from '@angular/material/input';
-import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
 import { AddPropertyComponent } from './components/add-property/add-property.component';
+import { CallbackComponent } from './auth/callback/callback.component';
+import { AuthService } from './services/auth.service';
+
+function initializeAuth(authService: AuthService) {
+  return () => authService.initialize();
+}
 
 @NgModule({
   declarations: [
@@ -32,22 +32,30 @@ import { AddPropertyComponent } from './components/add-property/add-property.com
     BookingComponent,
     PaymentComponent,
     ReviewComponent,
-    LoginComponent,
-    RegisterComponent,
     ProfileComponent,
-    AddPropertyComponent
+    AddPropertyComponent,
+    CallbackComponent,
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
     FormsModule,
-    HttpClientModule
-    // MatToolbarModule,
-    // MatButtonModule,
-    // MatCardModule,
-    // MatInputModule
+    HttpClientModule,
+    OAuthModule.forRoot({
+      resourceServer: {
+        allowedUrls: ['https://localhost:7095/api'],
+        sendAccessToken: true,
+      },
+    }),
   ],
-  providers: [],
-  bootstrap: [AppComponent]
+  providers: [
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initializeAuth,
+      deps: [AuthService],
+      multi: true,
+    },
+  ],
+  bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}
