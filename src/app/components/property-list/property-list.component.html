@@ -1,0 +1,48 @@
+<!-- <div class="container">
+    <h2>Properties</h2>
+    <div class="row">
+      <div class="col-md-4" *ngFor="let property of properties">
+        <div class="card mb-4">
+          <img [src]="property.imageUrl" class="card-img-top" alt="Property Image">
+          <div class="card-body">
+            <h5 class="card-title">{{ property.title }}</h5>
+            <p class="card-text">{{ property.description }}</p>
+            <a [routerLink]="['/properties', property.id]" class="btn btn-primary">View Details</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div> -->
+
+
+  <div class="container mt-5">
+    <h2 class="text-center mb-4">Explore Properties</h2>
+    <div class="text-end mb-3">
+      <button class="btn btn-success" routerLink="/properties/create">Add Property</button>
+    </div>
+    <div class="row">
+      <div class="col-md-4 mb-4" *ngFor="let property of properties">
+        <div class="card property-card">
+          <img [src]="property.imageUrl" class="card-img-top property-image" alt="Property Image">
+          <div class="card-body">
+            <h5 class="card-title">{{ property.title }}</h5>
+            <p class="card-text">{{ property.description }}</p>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="price">${{ property.pricePerNight }}/night</span>
+              <a [routerLink]="['/properties', property.id]" class="btn btn-primary">View Details</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- <div class="grid grid-cols-3 gap-6">
+    <div *ngFor="let property of properties" class="border p-4 rounded-lg shadow-lg">
+      <h3 class="text-xl font-bold">{{ property.title }}</h3>
+      <p>{{ property.description }}</p>
+      <p class="text-red-500 font-bold">₹{{ property.pricePerNight }} per night</p>
+      <button routerLink="/property/{{property.id}}" class="mt-2 px-4 py-2 bg-red-500 text-white rounded">View Details</button>
+    </div>
+  </div>
+   -->
