@@ -1,32 +1,53 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject } from 'rxjs';
-import { Router } from '@angular/router';
+import { OAuthService } from 'angular-oauth2-oidc';
+import { authConfig } from '../auth/auth.config';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class AuthService {
 
-  private loggedIn = new BehaviorSubject<boolean>(false);
+  constructor(private oauthService: OAuthService) {}
 
-  constructor(private http: HttpClient, private router: Router) { }
-
-  login(email: string, password: string) {
-    return this.http.post<any>('https://localhost:7095//api/auth/login', { email, password });
+  async initialize(): Promise<void> {
+    this.oauthService.configure(authConfig);
+    await this.oauthService.loadDiscoveryDocumentAndTryLogin();
+    this.oauthService.setupAutomaticSilentRefresh();
   }
 
-  register(user: any) {
-    return this.http.post<any>('https://localhost:7095//auth/register', user);
+  login(): void {
+    this.oauthService.initCodeFlow();
   }
 
-  logout() {
-    localStorage.removeItem('token');
-    this.loggedIn.next(false);
-    this.router.navigate(['/login']);
+  logout(): void {
+    this.oauthService.logOut();
   }
 
-  isLoggedIn() {
-    return this.loggedIn.asObservable();
+  get isLoggedIn(): boolean {
+    return this.oauthService.hasValidAccessToken();
   }
+
+  get accessToken(): string {
+    return this.oauthService.getAccessToken();
+  }
+
+  get userId(): string | null {
+    const claims = this.oauthService.getIdentityClaims() as Record<string, unknown>;
+    return claims ? (claims['sub'] as string) : null;
+  }
+
+  get fullName(): string | null {
+    const claims = this.oauthService.getIdentityClaims() as Record<string, unknown>;
+    if (!claims) return null;
+    return (claims['given_name'] as string) ?? (claims['name'] as string) ?? null;
+  }
+
+  get role(): string | null {
+    const claims = this.oauthService.getIdentityClaims() as Record<string, unknown>;
+    if (!claims) return null;
+    const role = claims['role'];
+    if (Array.isArray(role)) return role[0] ?? null;
+    return (role as string) ?? null;
+  }
+
+  get isHost(): boolean  { return this.role === 'Host'; }
+  get isGuest(): boolean { return this.role === 'Guest'; }
 }
